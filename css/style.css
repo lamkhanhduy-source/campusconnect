@@ -1,6 +1,6 @@
-:root{--navy:#0A3D7C;--pri:#1565D8;--sky:#55A8F5;--pale:#E8F2FE;--ink:#102A4C;--mu:#64789A;--line:#DCE8F7;--bg:#F5F9FF;--card:#fff;--ok:#2FB98A;--warn:#F6A821;--bad:#EF5B5B;--sh:0 4px 16px rgba(10,61,124,.08);--fs:15px;--r:16px}
-[data-theme=dark]{--ink:#E8EFFA;--mu:#93A6C4;--line:#233a5c;--bg:#0B1628;--card:#13233d;--pale:#16335c;--sh:0 4px 16px rgba(0,0,0,.35);--pri:#4A90F0}
-[data-font=sm]{--fs:13.5px}[data-font=lg]{--fs:17px}
+:root{--navy:#0A3D7C;--pri:#1565D8;--sky:#55A8F5;--pale:#E8F2FE;--ink:#102A4C;--mu:#64789A;--line:#DCE8F7;--bg:#F5F9FF;--card:#fff;--ok:#2FB98A;--warn:#F6A821;--bad:#EF5B5B;--sh:0 4px 16px rgba(10,61,124,.08);--fs:14px;--r:16px;--btn:#0A3D7C;--mu2:#8A9BB8;--chip:#E8F2FE;--chip-t:#3D5A85;--tile:#E3F0FE}
+[data-theme=dark]{--btn:#1565D8;--chip:#16335c;--chip-t:#b6c4da;--tile:#16335c;--ink:#E8EFFA;--mu:#93A6C4;--line:#233a5c;--bg:#0B1628;--card:#13233d;--pale:#16335c;--sh:0 4px 16px rgba(0,0,0,.35);--pri:#4A90F0}
+[data-font=sm]{--fs:13px}[data-font=lg]{--fs:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{font-family:'Be Vietnam Pro','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:var(--fs);color:var(--ink);background:linear-gradient(135deg,#dbe9fb,#eef5ff);line-height:1.45}
@@ -170,3 +170,106 @@ input.plain{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--c
 .card.res-ok,.card.res-bad{border:0;box-shadow:none}
 .scan{aspect-ratio:auto;min-height:190px;display:flex;align-items:center;justify-content:center}
 .scan span{max-width:80%}
+
+/* =====================================================================
+   v2 – đồng bộ giao diện với bộ thiết kế CampusConnect_80_SVG (390px)
+   Cỡ chữ 22/16/14/12/11/10 · nút navy · thẻ bo 16 · header không viền
+   ===================================================================== */
+:root{--ibox-r:12px}
+body{font-size:14px;line-height:1.4}
+.app{max-width:430px}
+@media(min-width:520px){.app{max-width:390px;border-radius:40px}}
+/* status bar giả lập (chỉ hiện trong khung điện thoại trên máy tính) */
+.sbar{display:none;flex:none;height:44px;padding:0 24px;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;color:var(--ink);background:var(--bg);position:relative;z-index:2}
+.sbar span{display:flex;gap:6px;align-items:center}.sbar svg{width:15px;height:13px;fill:var(--ink)}
+@media(min-width:520px){.sbar{display:flex}.app{height:min(880px,calc(100vh - 32px))}}
+/* header */
+.head{padding:0 12px;height:46px;gap:0;background:var(--bg);border-bottom:0}
+.htitle{font-size:16px;font-weight:700}
+.hlogo{gap:6px;font-size:14px;font-weight:700}.hlogo img{width:26px;height:26px}
+.hbtn{width:40px;height:40px;border-radius:12px}
+.head .hbtn svg{width:18px;height:18px}
+.head .badge{font-size:0;min-width:0;width:8px;height:8px;padding:0;top:8px;right:9px;border-radius:50%}
+.content{background:var(--bg)}
+.pad{padding:12px 20px 20px}
+/* tab bar */
+.tabbar{padding:10px 4px 12px;min-height:72px;border-top:1px solid var(--line);box-shadow:none}
+.tab{font-size:10px;font-weight:600;color:var(--mu2);gap:5px;padding:0}.tab svg{width:19px;height:19px}.tab.on{color:var(--pri);font-weight:600}
+.tab .badge{font-size:0;min-width:0;width:8px;height:8px;padding:0;top:-1px;right:28%;border-radius:50%}
+/* chữ */
+.sm{font-size:12px}.xs{font-size:11px}.h1{font-size:22px;font-weight:800}.h2{font-size:16px;font-weight:700}.big{font-size:22px;font-weight:800}
+.mu{color:var(--mu)}.lbl{font-size:12px;font-weight:600}
+.link{font-size:12px;font-weight:600}
+.sec{margin-bottom:0}.sec .link{font-size:12px}
+/* thẻ */
+:root{--sh:0 4px 14px rgba(21,101,216,.06)}
+.card{border-radius:16px;padding:14px 15px}
+/* nút */
+.btn{height:46px;padding:0 20px;border-radius:12px;background:var(--btn);font-size:14px;font-weight:600}
+.btn:hover{filter:none;opacity:.94}
+.btn.ghost{background:var(--card);color:var(--btn);border:1px solid var(--btn)}
+[data-theme=dark] .btn.ghost{color:#8dbcff;border-color:#4A90F0}
+.btn.light{background:var(--tile);color:var(--pri);border-color:transparent}
+.btn.sm{height:32px;padding:0 14px;border-radius:9px;font-size:12px}
+.btn.danger{background:var(--bad)}.btn.danger-o{background:var(--card)}
+.btn.light.danger,.btn.danger-l{background:#FDE7E7;color:var(--bad)}
+.btn.sq{height:auto}
+/* chip / tag */
+.chip{height:29px;padding:0 13px;line-height:27px;border-radius:15px;background:var(--chip);border:0;color:var(--chip-t);font-size:12px;font-weight:600}
+.chip.on{background:var(--btn);color:#fff}
+.tag{padding:3px 8px;border-radius:7px;font-size:11px;font-weight:600}
+.t-blue{background:#E3F0FE;color:#1565D8}.t-green{background:#E0F6EE;color:#1E9F78}.t-orange{background:#FEF1DA;color:#C27A00}.t-purple{background:#ECE9FD;color:#6A58DC}.t-red{background:#FDE7E7;color:#E04848}.t-gray{background:#E0E9F6;color:#3D5A85}.t-pink{background:#FDE7F1;color:#D0447F}
+.ibox{border-radius:12px}
+.ibox.t-blue svg{color:#1565D8}.ibox.t-orange svg{color:#E0900A}.ibox.t-green svg{color:#2FB98A}.ibox.t-purple svg{color:#7C6CF0}.ibox.t-red svg{color:#EF5B5B}.ibox.t-gray svg{color:#0A3D7C}.ibox.t-pink svg{color:#EF5B8A}
+/* ô nhập */
+.searchbox{height:46px;border-radius:12px;padding:0 15px;gap:12px;font-size:14px;color:var(--mu2);text-align:left}
+.searchbox svg{color:var(--mu2)}
+.searchbox input{font-size:14px}.searchbox input::placeholder,.inp input::placeholder,.inp textarea::placeholder{color:var(--mu2)}
+.inp{height:46px;border-radius:12px;border:1px solid var(--line);padding:0 15px}
+.inp:has(textarea){height:auto;padding:0 15px}
+.inp:focus-within{border-width:1px;box-shadow:0 0 0 3px rgba(21,101,216,.12)}
+.inp input,.inp select{padding:0;height:44px;font-size:14px}.inp textarea{padding:13px 0;font-size:14px}
+.inp.has-ic svg{margin-right:12px;color:var(--mu2)}
+.fld{gap:8px}
+input.plain{border-width:1px;border-radius:12px;height:46px;padding:0 15px}
+/* tab segmented */
+.tabs{border-radius:12px;padding:4px}.tabs button{height:36px;padding:0;border-radius:9px;font-size:13px}
+/* sheet / dialog */
+.sheet{border-radius:24px 24px 0 0;padding:10px 20px 24px}
+.dialog{border-radius:24px}
+/* menu rows */
+.menu button{padding:14px 4px;font-size:14px;font-weight:600}
+/* banner */
+.banner{min-height:150px;border-radius:16px;align-items:center}
+.banner .bt{background:linear-gradient(90deg,rgba(10,61,124,.92),rgba(10,61,124,.1));padding:16px;justify-content:center;gap:6px;min-height:150px}
+.banner .bt .h2{font-size:18px;font-weight:800}.banner .bt .sm{font-size:12px}
+.banner .btn.sm,.banner .btn.light{background:#fff;color:var(--navy);margin-top:8px}
+/* lưới nhanh */
+.qgrid{gap:14px 0}.q{font-size:11px;font-weight:600;gap:8px;color:var(--ink)}
+/* ô thống kê */
+.stats{gap:12px}
+.stat{border-radius:16px;padding:15px;gap:0;box-shadow:var(--sh)}
+.stat .ibox{margin-bottom:12px}.stat b{font-size:22px;font-weight:800;line-height:1.2}.stat span:not(.ibox){font-size:11px;color:var(--mu);font-weight:400;margin-top:4px}
+/* thẻ sự kiện */
+.ev{border-radius:16px}
+.evb{padding:0 9px 9px;gap:8px}.evt{font-size:14px;font-weight:600}
+.ev:not(.compact) .evc{padding:9px 9px 0}.ev:not(.compact) .evc .cover{border-radius:12px!important;height:96px!important}
+.ev .meta{font-size:12px;gap:8px}.ev .meta svg{color:var(--mu2)}
+.fab-save{top:17px;right:17px;width:28px;height:28px}
+.hscroll .ev{width:169px;flex:none}
+.hscroll .ev.compact{flex-direction:column;width:169px}.hscroll .ev.compact .evc{width:auto;padding:9px 9px 0}.hscroll .ev.compact .cover{height:96px!important;border-radius:12px!important}
+.hscroll .ev.compact .evb{padding:0 9px 9px}
+/* bài viết */
+.post,.composer{border-radius:16px}
+.bar{height:6px}
+@media(max-width:380px){.qgrid{gap:12px 0}}
+
+.sbtn{color:var(--mu2);position:relative;padding:4px}.sbtn .badge{top:-2px;right:-2px;font-size:0;width:8px;height:8px;min-width:0;padding:0}
+.evgrid{gap:12px;align-items:stretch}.ev.grid{width:auto}.ev.grid .evb{flex:1}.ev.grid .btn{margin-top:auto}
+.ev.grid .evt{min-height:36px}
+.ev.compact{flex-direction:row;align-items:stretch}.ev.compact .evc{width:110px;flex:none;padding:9px}.ev.compact .cover{height:100%!important;min-height:80px}.ev.compact .evb{padding:9px 9px 9px 0;gap:6px}
+.card.stat{align-items:flex-start}
+
+.chips.scrollx{flex-wrap:wrap;overflow:visible}
+.evfeat{position:relative;border-radius:16px;overflow:hidden;height:140px;cursor:pointer;background:var(--navy)}.evfeat img{width:100%;height:100%;object-fit:cover;display:block}
+.evfeat b{position:absolute;inset:auto 0 0 0;padding:28px 16px 14px;color:#fff;font-size:18px;font-weight:800;background:linear-gradient(0deg,rgba(10,61,124,.9),transparent)}

@@ -8,20 +8,25 @@
   const ST = { active: ['Hoạt động', 'green'], locked: ['Đã khóa', 'red'] };
 
   /* ---- dashboard ---- */
+  const lineChart = (m, max) => {
+    const W = 320, H = 120, pad = 14, st = (W - pad * 2) / Math.max(1, m.length - 1), pts = m.map((x, i) => [pad + i * st, H - 10 - (x.n / max) * (H - 30)]);
+    const line = pts.map((q) => q.join(',')).join(' '), area = `${pad},${H - 10} ${line} ${pad + (m.length - 1) * st},${H - 10}`;
+    return `<svg class="admline" viewBox="0 0 ${W} ${H + 18}" preserveAspectRatio="none" role="img" aria-label="Biểu đồ lượt đăng ký"><polygon points="${area}" fill="var(--pale)" opacity=".8"/><polyline points="${line}" fill="none" stroke="#1565D8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="#fff" stroke="#1565D8" stroke-width="2"/><text x="${q[0]}" y="${q[1] - 8}" font-size="10" font-weight="700" text-anchor="middle" fill="currentColor">${m[i].n}</text><text x="${q[0]}" y="${H + 12}" font-size="10" text-anchor="middle" fill="#8A9BB8">${m[i].label}</text>`).join('')}</svg>`;
+  };
   V.adminHome = () => {
     const s = api.adminStats(), max = Math.max(...s.monthly.map((m) => m.n), 1), cats = Object.entries(s.byCat), cmax = Math.max(...cats.map((c) => c[1]), 1);
-    const kpi = (icon, tone, n, l) => `<div class="stat">${U.ibox(icon, tone, 36, 16)}<b class="big">${n}</b><span class="xs mu">${l}</span></div>`;
+    const kpi = (icon, tone, n, l) => `<div class="stat">${U.ibox(icon, tone, 36, 15)}<b class="big">${n}</b><span class="xs mu">${l}</span></div>`;
     const q = api.queue().slice(0, 3);
     return {
-      title: 'Tổng quan quản trị', tab: 'admin', head: { menu: true, right: [{ icon: 'plus', go: '/admin/event/new', label: 'Tạo sự kiện' }] },
+      title: 'Tổng quan quản trị', tab: 'admin', head: { menu: true },
       html: `<div class="pad col g16">
         <div class="stats">${kpi('users', 'blue', s.users, 'Người dùng')}${kpi('calendar-days', 'green', s.events, 'Sự kiện đang mở')}${kpi('ticket', 'orange', s.regs, 'Lượt đăng ký')}${kpi('people-group', 'purple', s.clubs, 'Câu lạc bộ')}</div>
         <div class="card"><div class="row sp"><b>Lượt đăng ký 6 tháng</b><span class="tag t-blue">${s.rate}% check-in</span></div>
-          <div class="bars">${s.monthly.map((m) => `<div class="bcol"><span class="xs b">${m.n}</span><i style="height:${Math.max(6, Math.round((m.n / max) * 100))}px"></i><span class="xs mu">${m.label}</span></div>`).join('')}</div></div>
+          ${lineChart(s.monthly, max)}</div>
         <div class="card"><b>Đăng ký theo danh mục</b><div class="col g8 mt">${cats.map(([k, n]) => `<div><div class="row sp xs"><span>${esc((CC.CATS[k] || { name: k }).name)}</span><b>${n}</b></div><div class="bar"><i style="width:${Math.round((n / cmax) * 100)}%"></i></div></div>`).join('') || '<p class="mu sm">Chưa có dữ liệu</p>'}</div></div>
         <div class="sec"><h2 class="h2">Cần xử lý <span class="tag t-red">${s.pending}</span></h2><button class="link sm" data-go="/admin/content">Xem tất cả</button></div>
         ${q.length ? `<div class="col g8">${q.map(queueRow).join('')}</div>` : U.empty('circle-check', 'Đã xử lý hết', 'Không còn mục nào chờ duyệt.')}
-        <div class="grid2"><button class="card row g10 clk" data-go="/admin/checkin">${U.ibox('qrcode', 'purple', 38, 16)}<b class="sm">Check-in</b></button><button class="card row g10 clk" data-go="/admin/reports">${U.ibox('chart-column', 'green', 38, 16)}<b class="sm">Báo cáo</b></button></div></div>`,
+        <div class="grid2"><button class="card row g10 clk" data-go="/admin/checkin">${U.ibox('qrcode', 'purple', 38, 16)}<b class="sm">Check-in</b></button><button class="card row g10 clk" data-go="/admin/reports">${U.ibox('chart-column', 'green', 38, 16)}<b class="sm">Báo cáo</b></button><button class="card row g10 clk" data-go="/admin/event/new">${U.ibox('plus', 'blue', 38, 16)}<b class="sm">Tạo sự kiện</b></button></div></div>`,
     };
   };
 
@@ -41,7 +46,7 @@
     const cnt = (k) => all.filter((x) => x.kind === k).length;
     const recent = db().events.filter((e) => e.status === 'published' || e.status === 'rejected').slice(0, 6);
     return {
-      title: 'Duyệt nội dung', tab: 'content', head: { menu: true, right: [{ icon: 'plus', go: '/admin/event/new', label: 'Tạo sự kiện' }] },
+      title: 'Duyệt nội dung', tab: 'content', head: { menu: true },
       html: `<div class="pad col g12"><div class="chips scrollx">${[['all', 'Tất cả', all.length], ['event', 'Sự kiện', cnt('event')], ['report', 'Báo cáo', cnt('report')], ['club', 'CLB', cnt('club')], ['app', 'Hồ sơ', cnt('app')]].map(([k, t, n]) => `<button class="chip ${tab === k ? 'on' : ''}" data-act="aqTab" data-v="${k}">${t} (${n})</button>`).join('')}</div>
         ${l.length ? `<div class="col g8">${l.map(queueRow).join('')}</div>` : U.empty('circle-check', 'Không có mục chờ duyệt', 'Mọi nội dung đã được xử lý.')}
         <div class="sec"><h2 class="h2">Sự kiện gần đây</h2></div>
@@ -59,10 +64,10 @@
   const userList = () => { const f = uFilter(), k = norm(CC.q.uq || ''); return db().users.filter((u) => (f.role === 'all' || u.role === f.role) && (!k || norm(u.name + ' ' + u.sid + ' ' + u.email).includes(k))); };
   V.adminUsers = () => {
     const f = uFilter();
-    const part = () => { const l = userList(); return l.length ? `<p class="mu sm">${l.length} người dùng</p><div class="col g8">${l.map((u) => `<div class="card row g10 clk" data-act="userSheet" data-id="${u.id}">${U.avatar(u, 42)}<div class="f1"><b class="sm">${esc(u.name)}</b><div class="xs mu">${esc(u.sid)} · ${esc(u.email)}</div></div><div class="col g4" style="align-items:flex-end">${U.tag(ROLE[u.role], u.role === 'admin' ? 'purple' : u.role === 'organizer' ? 'orange' : 'blue')}${U.tag(...ST[u.status])}</div></div>`).join('')}</div>` : U.empty('users', 'Không tìm thấy', 'Thử từ khóa khác.'); };
+    const part = () => { const l = userList(); return l.length ? `<p class="mu sm">${l.length} người dùng</p><div class="col g8">${l.map((u) => `<div class="card row g10 clk" data-act="userSheet" data-id="${u.id}">${U.avatar(u, 42)}<div class="f1"><b>${esc(u.name)}</b><div class="xs mu">${esc(u.sid)} · ${esc(u.email)}</div></div><div class="col g4" style="align-items:flex-end">${U.tag(ROLE[u.role], u.role === 'admin' ? 'purple' : u.role === 'organizer' ? 'orange' : 'blue')}${U.tag(...ST[u.status])}</div></div>`).join('')}</div>` : U.empty('users', 'Không tìm thấy', 'Thử từ khóa khác.'); };
     return {
-      title: 'Người dùng', tab: 'users', head: { menu: true, right: [{ icon: 'download', act: 'exportUsers', label: 'Xuất CSV' }] }, partials: { u: part },
-      html: `<div class="pad col g12"><label class="searchbox in">${ic('magnifying-glass', 15)}<input data-input="uq" id="uq" value="${esc(CC.q.uq || '')}" placeholder="Tìm theo tên, MSSV, email..."></label>
+      title: 'Người dùng', tab: 'users', head: { menu: true }, partials: { u: part },
+      html: `<div class="pad col g12"><div class="row g8"><label class="searchbox in f1">${ic('magnifying-glass', 15)}<input data-input="uq" id="uq" value="${esc(CC.q.uq || '')}" placeholder="Tìm theo tên, MSSV, email..."></label><button class="btn sq exbtn" data-act="exportUsers" aria-label="Xuất CSV">${ic('download', 15)}</button></div>
         ${U.chips([['all', 'Tất cả'], ['student', 'Sinh viên'], ['organizer', 'Ban tổ chức'], ['admin', 'Quản trị']], f.role, 'uRole')}<div id="p-u">${part()}</div></div>`,
     };
   };

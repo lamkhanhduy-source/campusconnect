@@ -16,18 +16,19 @@
   V.welcome = () => ({
     title: 'Chào mừng', head: false, cls: 'welcome',
     html: `<div class="wel"><img src="assets/logo.svg" width="84" height="84" alt=""><h1 class="h1 big">CampusConnect</h1><p class="mu c">One Campus – One Connected Community</p>
-      <div class="hero-art"><img src="assets/art_study.svg" alt=""></div>
-      <h2 class="h2 c">Kết nối – Học tập – Phát triển</h2><p class="mu c sm">Một nền tảng cho mọi trải nghiệm sinh viên: sự kiện, học tập, cộng đồng và cơ hội.</p>
-      <div class="col g10 w100"><button class="btn block" data-go="/login">Đăng nhập</button><button class="btn ghost block" data-go="/register">Đăng ký tài khoản</button><button class="link" data-act="demo">Dùng thử với tài khoản demo</button></div></div>`,
+      <div class="hero-art"><img src="assets/art_campus.svg" alt=""></div>
+      <h2 class="wel-h c">Kết nối – Học tập – Phát triển</h2><p class="mu c wel-p">Một nền tảng – Kết nối mọi trải nghiệm sinh viên</p>
+      <div class="col g10 w100"><button class="btn block" data-go="/login">Đăng nhập</button><button class="btn ghost block" data-go="/register">Đăng ký</button><button class="link" data-act="demo">Tiếp tục với tư cách khách</button></div></div>`,
   });
   CC.acts.demo = () => { api.login('21510001', '123456'); CC.go('/home', true); CC.toast('Đã đăng nhập bằng tài khoản demo'); };
 
+  const authTop = (tab, title, sub) => `<div class="c authtop"><img src="assets/logo.svg" width="64" height="64" alt=""><div class="brand">CampusConnect</div><h1 class="h1">${title}</h1><p class="mu sm">${sub}</p></div><div class="atabs"><a class="${tab === 'login' ? 'on' : ''}" href="#/login">Đăng nhập</a><a class="${tab === 'reg' ? 'on' : ''}" href="#/register">Đăng ký</a></div>`;
   V.login = () => ({
-    title: 'Đăng nhập', head: { back: true, fallback: '/welcome' },
-    html: `<div class="auth"><div class="c"><img src="assets/logo.svg" width="64" height="64" alt=""><h1 class="h1">Đăng nhập</h1><p class="mu sm">Chào mừng bạn quay trở lại!</p></div>
+    title: 'Đăng nhập', head: false, cls: 'authscr',
+    html: `<div class="auth auth2">${authTop('login', 'Đăng nhập', 'Chào mừng bạn quay trở lại!')}
       <form data-form="login" class="col g12" novalidate>
-        ${U.field({ name: 'id', label: 'Email hoặc MSSV', icon: 'user', ph: 'vd: 21510001 hoặc duy@campus.edu.vn', req: true, value: (function () { try { return localStorage.getItem('cc_last_id') || ''; } catch (e) { return ''; } })(), ac: 'username' })}
-        ${U.field({ name: 'pw', label: 'Mật khẩu', icon: 'lock', type: 'password', ph: 'Nhập mật khẩu', req: true, pw: true, ac: 'current-password' })}
+        ${U.field({ name: 'id', label: 'Email hoặc MSSV', icon: 'user', ph: 'Email / Số điện thoại / MSSV', req: true, value: (function () { try { return localStorage.getItem('cc_last_id') || ''; } catch (e) { return ''; } })(), ac: 'username' })}
+        ${U.field({ name: 'pw', label: 'Mật khẩu', icon: 'lock', type: 'password', ph: 'Mật khẩu', req: true, pw: true, ac: 'current-password' })}
         <div class="row sp"><label class="chk"><input type="checkbox" name="remember" checked><span></span>Ghi nhớ đăng nhập</label><a class="link" href="#/forgot">Quên mật khẩu?</a></div>
         <button class="btn block" type="submit">Đăng nhập</button></form>
       <div class="or"><span>Hoặc đăng nhập bằng</span></div>
@@ -50,19 +51,19 @@
   };
 
   V.register = () => ({
-    title: 'Đăng ký', head: { back: true, fallback: '/welcome' },
-    html: `<div class="auth"><div class="c"><h1 class="h1">Tạo tài khoản</h1><p class="mu sm">Tham gia cộng đồng sinh viên CampusConnect</p></div>
+    title: 'Đăng ký', head: false, cls: 'authscr',
+    html: `<div class="auth auth2">${authTop('reg', 'Đăng ký tài khoản', 'Tham gia cộng đồng sinh viên CampusConnect')}
       <form data-form="register" class="col g12" novalidate>
-        ${U.field({ name: 'name', label: 'Họ và tên', icon: 'user', ph: 'Nguyễn Văn A', req: true })}
-        ${U.field({ name: 'sid', label: 'Mã số sinh viên', icon: 'id-card', ph: '8 chữ số, vd: 21510999', req: true, attrs: 'inputmode="numeric"' })}
-        ${U.field({ name: 'email', label: 'Email', icon: 'envelope', type: 'email', ph: 'ten@campus.edu.vn', req: true })}
-        ${U.field({ name: 'phone', label: 'Số điện thoại', icon: 'phone', ph: '09xxxxxxxx', attrs: 'inputmode="tel"' })}
+        ${U.field({ name: 'name', label: 'Họ và tên', icon: 'user', ph: 'Họ và tên', req: true })}
+        ${U.field({ name: 'sid', label: 'Mã số sinh viên', icon: 'id-card', ph: 'Mã số sinh viên (MSSV)', req: true, attrs: 'inputmode="numeric"' })}
+        ${U.field({ name: 'email', label: 'Email', icon: 'envelope', type: 'email', ph: 'Email', req: true })}
+        ${U.field({ name: 'phone', label: 'Số điện thoại', icon: 'phone', ph: 'Số điện thoại', attrs: 'inputmode="tel"' })}
         <div class="row g10"><div class="f1">${U.field({ name: 'faculty', label: 'Khoa', options: ['Công nghệ thông tin', 'Quản trị kinh doanh', 'Ngôn ngữ Anh', 'Kế toán', 'Thiết kế đồ họa', 'Khác'] })}</div><div style="width:92px">${U.field({ name: 'year', label: 'Năm', options: [1, 2, 3, 4, 5] })}</div></div>
-        ${U.field({ name: 'pass', label: 'Mật khẩu', icon: 'lock', type: 'password', ph: 'Tối thiểu 6 ký tự', req: true, pw: true, ac: 'new-password' })}
-        ${U.field({ name: 'pass2', label: 'Nhập lại mật khẩu', icon: 'lock', type: 'password', ph: 'Nhập lại mật khẩu', req: true, pw: true, ac: 'new-password' })}
-        <label class="chk"><input type="checkbox" name="agree"><span></span>Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật</label><em class="err" data-err="agree"></em>
+        ${U.field({ name: 'pass', label: 'Mật khẩu', icon: 'lock', type: 'password', ph: 'Mật khẩu', req: true, pw: true, ac: 'new-password' })}
+        ${U.field({ name: 'pass2', label: 'Nhập lại mật khẩu', icon: 'lock', type: 'password', ph: 'Xác nhận mật khẩu', req: true, pw: true, ac: 'new-password' })}
+        <label class="chk"><input type="checkbox" name="agree"><span></span>Tôi đồng ý với <a class="link" href="#/register">Điều khoản &amp; Chính sách</a></label><em class="err" data-err="agree"></em>
         <button class="btn block" type="submit">Đăng ký</button></form>
-      <p class="c sm mu">Đã có tài khoản? <a class="link b" href="#/login">Đăng nhập</a></p></div>`,
+      <div class="or"><span>Hoặc đăng ký bằng</span></div><div class="row g8"><button class="btn ghost f1" data-act="soon" type="button">Google</button><button class="btn ghost f1" data-act="soon" type="button">Apple</button><button class="btn ghost f1" data-act="soon" type="button">Facebook</button></div><p class="c sm mu">Đã có tài khoản? <a class="link b" href="#/login">Đăng nhập</a></p></div>`,
   });
   CC.forms.register = (d, f) => {
     let bad = false; const e = (n, m) => { CC.setErr(f, n, m); bad = true; };

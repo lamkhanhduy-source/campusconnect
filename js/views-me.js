@@ -17,13 +17,13 @@
     for (let d = 1; d <= days; d++) { const t = new Date(s.y, s.m, d).getTime(), it = dayItems(t); cells.push(`<button class="day ${t === s.sel ? 'sel' : ''} ${t === today ? 'today' : ''}" data-act="calDay" data-t="${t}">${d}${it.length ? `<i class="dots">${it.slice(0, 3).map((x) => `<b class="d-${x.color}"></b>`).join('')}</i>` : ''}</button>`); }
     let list = dayItems(s.sel), title = fmtLong(s.sel);
     if (s.mode === 'week') { const st = new Date(s.sel); st.setDate(st.getDate() - ((st.getDay() + 6) % 7)); const t0 = st.setHours(0, 0, 0, 0), t1 = t0 + 7 * 864e5; list = items.filter((i) => i.ts >= t0 && i.ts < t1); title = `Tuần ${fmtDate(t0)} – ${fmtDate(t1 - 1)}`; }
-    const row = (i) => `<div class="card row g12 ev-${i.color}">${`<span class="bar-c d-${i.color}"></span>`}<div class="f1"><b class="sm">${esc(i.title)}</b><div class="xs mu">${s.mode === 'week' ? fmtDate(i.ts) + ' · ' : ''}${esc(i.time)}${i.place ? ' · ' + esc(i.place) : ''}</div>${i.note ? `<div class="xs mu">${esc(i.note)}</div>` : ''}</div>${i.link ? `<button class="icbtn" data-go="${i.link.replace('#', '')}" aria-label="Mở">${ic('chevron-right', 14)}</button>` : ''}${i.kind === 'personal' ? `<button class="icbtn" data-act="delCal" data-id="${i.id}" aria-label="Xóa">${ic('trash', 14)}</button>` : ''}</div>`;
+    const row = (i) => `<div class="card row g12 calrow ev-${i.color} c-${i.color}"><div class="f1"><b>${esc(i.title)}</b><div class="sm mu">${s.mode === 'week' ? fmtDate(i.ts) + ' · ' : ''}${esc(i.time)}${i.place ? ' · ' + esc(i.place) : ''}</div>${i.note ? `<div class="xs mu">${esc(i.note)}</div>` : ''}</div>${i.link ? `<button class="icbtn" data-go="${i.link.replace('#', '')}" aria-label="Mở">${ic('chevron-right', 14)}</button>` : ''}${i.kind === 'personal' ? `<button class="icbtn" data-act="delCal" data-id="${i.id}" aria-label="Xóa">${ic('trash', 14)}</button>` : ''}</div>`;
     return {
-      title: 'Lịch cá nhân', head: { menu: true, right: [{ icon: 'plus', go: '/calendar/new', label: 'Thêm sự kiện' }] },
-      html: `<div class="pad col g12"><div class="card"><div class="row sp mb"><button class="icbtn" data-act="calPrev" aria-label="Tháng trước">${ic('chevron-left', 14)}</button><b>Tháng ${s.m + 1}, ${s.y}</b><button class="icbtn" data-act="calNext" aria-label="Tháng sau">${ic('chevron-right', 14)}</button></div>
-        <div class="cal">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => `<em>${d}</em>`).join('')}${cells.join('')}</div></div>
-        <div class="tabs"><button class="${s.mode === 'month' ? 'on' : ''}" data-act="calMode" data-v="month">Theo ngày</button><button class="${s.mode === 'week' ? 'on' : ''}" data-act="calMode" data-v="week">Theo tuần</button></div>
-        <div class="sec"><h2 class="h2">${title}</h2><button class="link sm" data-act="calToday">Hôm nay</button></div>
+      title: 'Lịch cá nhân', head: { fallback: '/home' },
+      html: `<div class="pad col g12"><div class="row sp"><div class="chips">${[['month', 'Tháng'], ['week', 'Tuần'], ['day', 'Ngày']].map(([k, t]) => `<button class="chip ${s.mode === k ? 'on' : ''}" data-act="calMode" data-v="${k}">${t}</button>`).join('')}</div><button class="btn sm" data-go="/calendar/new">${ic('plus', 12)} Thêm sự kiện</button></div>
+        ${s.mode === 'day' ? '' : `<div class="calnav"><button class="icbtn" data-act="calPrev" aria-label="Tháng trước">${ic('chevron-left', 14)}</button><b>Tháng ${s.m + 1}, ${s.y}</b><button class="icbtn" data-act="calNext" aria-label="Tháng sau">${ic('chevron-right', 14)}</button></div>
+        <div class="card calcard"><div class="cal">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => `<em>${d}</em>`).join('')}${cells.join('')}</div></div>`}
+        <div class="sec"><h2 class="h2">${s.mode === 'month' || s.mode === 'day' ? (t0 => (t0 === today ? 'Hôm nay · ' : '') + p2(new Date(s.sel).getDate()) + '/' + p2(new Date(s.sel).getMonth() + 1))(s.sel) : title}</h2><button class="link sm" data-act="calToday">Hôm nay</button></div>
         <div class="legend"><span><b class="d-blue"></b>Sự kiện</span><span><b class="d-purple"></b>Cá nhân</span><span><b class="d-orange"></b>Hạn nộp</span></div>
         ${list.length ? `<div class="col g8">${list.map(row).join('')}</div>` : U.empty('calendar-days', 'Không có lịch', 'Bạn chưa có hoạt động nào trong khoảng thời gian này.', '<button class="btn sm" data-go="/calendar/new">Thêm lịch</button>')}</div>`,
     };
@@ -54,10 +54,13 @@
   /* ---------- notifications ---------- */
   V.notifications = () => {
     const tab = (CC.q.nt = CC.q.nt || 'all'); let l = api.myNotifs(); if (tab === 'unread') l = l.filter((n) => !n.read); else if (tab !== 'all') l = l.filter((n) => n.cat === tab);
+    const today = new Date().setHours(0, 0, 0, 0), isT = (n) => n.ts >= today, a = l.filter(isT), b = l.filter((n) => !isT(n));
+    const row = (n) => `<div class="card row g12 clk nrow ${n.read ? '' : 'unread'}" data-go="/notification/${n.id}">${U.ibox(n.icon, n.tone, 42, 17)}<div class="f1"><b>${esc(n.title)}</b><p class="sm mu clamp">${esc(n.text)} · ${rel(n.ts)}</p></div>${n.read ? ic('chevron-right', 12, 'mu') : '<i class="ud"></i>'}</div>`;
+    const grp = (t, arr, act) => arr.length ? `<div class="col g10"><div class="sec"><span class="glbl2">${t}</span>${act || ''}</div>${arr.map(row).join('')}</div>` : '';
     return {
-      title: 'Thông báo', tab: 'notifications', head: { back: false, right: [{ icon: 'check', act: 'readAll', label: 'Đánh dấu đã đọc tất cả' }] },
+      title: 'Thông báo', tab: 'notifications', head: { fallback: '/home' },
       html: `<div class="pad col g12"><div class="chips scrollx">${[['all', 'Tất cả'], ['unread', 'Chưa đọc'], ['events', 'Sự kiện'], ['school', 'Nhà trường'], ['community', 'Cộng đồng'], ['opps', 'Cơ hội']].map(([k, t]) => `<button class="chip ${tab === k ? 'on' : ''}" data-act="nTab" data-v="${k}">${t}</button>`).join('')}</div>
-        ${l.length ? `<div class="col g8">${l.map((n) => `<div class="card row g12 clk ${n.read ? '' : 'unread'}" data-go="/notification/${n.id}">${U.ibox(n.icon, n.tone, 44, 18)}<div class="f1"><b class="sm">${esc(n.title)}</b><p class="xs mu clamp">${esc(n.text)}</p><div class="xs mu">${rel(n.ts)}</div></div>${n.read ? '' : '<i class="ud"></i>'}</div>`).join('')}</div>` : U.empty('bell', 'Không có thông báo', 'Bạn đã xem hết thông báo.')}</div>`,
+        ${l.length ? grp('Hôm nay', a, '<button class="link" data-act="readAll">Đánh dấu tất cả đã đọc</button>') + grp('Trước đó', b, a.length ? '' : '<button class="link" data-act="readAll">Đánh dấu tất cả đã đọc</button>') : U.empty('bell', 'Chưa có thông báo', 'Khi có sự kiện, học bổng hoặc tin mới, thông báo sẽ hiển thị tại đây.', '<button class="btn sm light" data-go="/events">Khám phá sự kiện</button>')}</div>`,
     };
   };
   CC.acts.nTab = (a) => { CC.q.nt = a.dataset.v; CC.rerender(); };
@@ -76,14 +79,15 @@
 
   /* ---------- profile ---------- */
   V.profile = () => {
-    const me = api.me(), st = api.stats(me.id), org = me.role === 'organizer';
-    const items = [['/profile/edit', 'user-pen', 'Thông tin cá nhân', 'blue'], ['/card', 'id-card', 'Thẻ sinh viên số', 'purple'], ['/activity', 'chart-line', 'Hoạt động của tôi', 'green'], ['/my-events', 'ticket', 'Sự kiện đã đăng ký', 'orange'], ['/saved', 'bookmark', 'Tài liệu & mục đã lưu', 'pink'], ['/applications', 'briefcase', 'Hồ sơ ứng tuyển', 'blue'], ...(org ? [['/organizer/new', 'plus', 'Tạo sự kiện mới', 'green'], ['/admin/checkin', 'qrcode', 'Check-in sự kiện', 'purple']] : []), ['/settings', 'gear', 'Cài đặt tài khoản', 'gray'], ['/help', 'circle-question', 'Trợ giúp & hỗ trợ', 'blue']];
+    const me = api.me(), st = api.stats(me.id), org = me.role === 'organizer', bd = api.badges(me.id);
+    const items = [['/profile/edit', 'user', 'Thông tin cá nhân', 'blue'], ['/activity', 'chart-line', 'Hoạt động của tôi', 'green'], ['/my-events', 'ticket', 'Sự kiện đã đăng ký', 'orange'], ['/saved', 'bookmark', 'Tài liệu đã lưu', 'purple'], ['/card', 'id-card', 'Thẻ sinh viên số', 'blue'], ['/applications', 'briefcase', 'Hồ sơ ứng tuyển', 'green'], ...(org ? [['/organizer/new', 'plus', 'Tạo sự kiện mới', 'green'], ['/admin/checkin', 'qrcode', 'Check-in sự kiện', 'purple']] : []), ['/settings', 'gear', 'Cài đặt tài khoản', 'gray'], ['/help', 'circle-question', 'Trợ giúp & hỗ trợ', 'blue']];
     return {
-      title: 'Hồ sơ cá nhân', tab: 'profile', head: { back: false },
-      html: `<div class="pad col g14"><div class="card c col g8 profhead">${U.avatar(me, 84)}<h1 class="h1">${esc(me.name)}</h1><span class="mu sm">MSSV: ${esc(me.sid)} · Sinh viên năm ${me.year}</span><span class="mu sm">Khoa ${esc(me.faculty)}</span>${org ? U.tag('Ban tổ chức', 'purple') : ''}<button class="btn sm light" data-go="/profile/edit">${ic('pen', 12)} Chỉnh sửa hồ sơ</button>
-        <div class="stats3"><div><b>${st.regs}</b><span>Sự kiện</span></div><div><b>${st.clubs}</b><span>CLB</span></div><div><b>${st.points}</b><span>Điểm RL</span></div></div></div>
-        <button class="card row g12 clk" data-go="/achievements">${U.ibox('trophy', 'orange', 44, 19)}<div class="f1 tl"><b>Thành tích nổi bật</b><div class="xs mu">${api.badges(me.id).filter((b) => b.cur >= b.goal).length}/${api.badges(me.id).length} huy hiệu đã đạt</div></div>${ic('chevron-right', 13, 'mu')}</button>
-        <div class="col g8">${items.map(([p, i, l, t]) => `<button class="card row g12 clk" data-go="${p}">${U.ibox(i, t, 40, 16)}<b class="sm f1 tl">${l}</b>${ic('chevron-right', 13, 'mu')}</button>`).join('')}</div>
+      title: 'Hồ sơ cá nhân', tab: 'profile', head: { fallback: '/home' },
+      html: `<div class="pad col g14"><div class="card c col g8 phead">${U.avatar(me, 84)}<h1 class="h1">${esc(me.name)}</h1><span class="mu sm">MSSV: ${esc(me.sid)} · Sinh viên năm ${me.year}</span><span class="mu sm">Khoa ${esc(me.faculty)}</span>${org ? U.tag('Ban tổ chức', 'purple') : ''}<button class="btn sm light" data-go="/profile/edit">${ic('pen', 12)} Chỉnh sửa hồ sơ</button>
+        <div class="pstats"><div><b>${st.regs}</b><span>Sự kiện</span></div><div><b>${st.clubs}</b><span>CLB</span></div><div><b>${st.points}</b><span>Điểm RL</span></div></div></div>
+        <div class="grp">${items.map(([p, i, l, t]) => `<button class="gr" data-go="${p}">${U.ibox(i, t, 36, 14)}<span class="f1 tl">${l}</span>${ic('chevron-right', 12, 'mu')}</button>`).join('')}</div>
+        <div class="sec"><h2 class="h2">Thành tích nổi bật</h2><a class="link" href="#/achievements">Xem tất cả</a></div>
+        <button class="card row g12 clk" data-go="/achievements">${U.ibox('trophy', 'orange', 42, 17)}<div class="f1 tl"><b>Thành tích nổi bật</b><div class="sm mu">${bd.filter((b) => b.cur >= b.goal).length}/${bd.length} huy hiệu đã đạt</div></div>${ic('chevron-right', 12, 'mu')}</button>
         <button class="btn danger-o block" data-act="logout">${ic('right-from-bracket', 15)} Đăng xuất</button></div>`,
     };
   };
@@ -111,13 +115,13 @@
     const me = api.me(), b = api.badges(me.id), st = api.stats(me.id);
     return {
       title: 'Thành tích', head: { back: true, fallback: '/profile' },
-      html: `<div class="pad col g14"><div class="card c col g8 profhead">${U.ibox('trophy', 'orange', 64, 28)}<h2 class="h2">Điểm rèn luyện: ${st.points}/100</h2><div class="bar w100"><i style="width:${st.points}%"></i></div><span class="xs mu">Cộng điểm khi check-in sự kiện, học tập và tham gia CLB</span></div>
+      html: `<div class="pad col g14"><div class="card c col g8 phead">${U.ibox('trophy', 'orange', 64, 28)}<h2 class="h2">Điểm rèn luyện: ${st.points}/100</h2><div class="bar w100"><i style="width:${st.points}%"></i></div><span class="xs mu">Cộng điểm khi check-in sự kiện, học tập và tham gia CLB</span></div>
         <div class="grid2">${b.map((x) => { const ok = x.cur >= x.goal; return `<div class="card c col g6 badge-card ${ok ? 'got' : ''}">${U.ibox(x.icon, ok ? 'orange' : 'gray', 52, 22)}<b class="sm">${x.name}</b><span class="xs mu">${x.desc}</span><div class="bar w100"><i style="width:${Math.min(100, (x.cur / x.goal) * 100)}%"></i></div><span class="xs ${ok ? 'okc' : 'mu'}">${ok ? 'Đã đạt' : `${x.cur}/${x.goal}`}</span></div>`; }).join('')}</div></div>`,
     };
   };
   V.activity = () => {
     const l = api.activity(api.me().id);
-    return { title: 'Hoạt động của tôi', head: { back: true, fallback: '/profile' }, html: `<div class="pad col g8">${l.length ? l.map((a) => `<div class="card row g12">${U.ibox(a.icon, 'blue', 38, 15)}<div class="f1"><span class="sm">${esc(a.text)}</span><div class="xs mu">${rel(a.ts)}</div></div></div>`).join('') : U.empty('chart-line', 'Chưa có hoạt động', 'Hãy tham gia sự kiện hoặc câu lạc bộ để bắt đầu.')}</div>` };
+    return { title: 'Hoạt động của tôi', head: { back: true, fallback: '/profile' }, html: `<div class="pad col g8">${l.length ? l.map((a) => `<div class="card row g12">${U.ibox(a.icon, 'blue', 42, 16)}<div class="f1"><b>${esc(a.text)}</b><div class="sm mu">${rel(a.ts)}</div></div></div>`).join('') : U.empty('chart-line', 'Chưa có hoạt động', 'Hãy tham gia sự kiện hoặc câu lạc bộ để bắt đầu.')}</div>` };
   };
   V.card = () => {
     const me = api.me();
@@ -131,14 +135,13 @@
   /* ---------- settings ---------- */
   V.settings = () => {
     const me = api.me(), s = api.settings(), adm = me.role === 'admin';
-    const tg = (k, t, sub, i) => `<div class="card row g12">${U.ibox(i, 'blue', 40, 16)}<div class="f1"><b class="sm">${t}</b><div class="xs mu">${sub}</div></div>${U.toggle(k, s[k])}</div>`;
+    const tg = (k, t, sub, i, tone) => `<div class="gr">${U.ibox(i, tone || 'blue', 36, 14)}<div class="f1"><span>${t}</span><div class="xs mu fw4">${sub}</div></div>${U.toggle(k, s[k])}</div>`;
     return {
-      title: 'Cài đặt', tab: adm ? 'settings' : undefined, head: adm ? { back: false } : { back: true, fallback: '/profile' },
+      title: 'Cài đặt', tab: adm ? 'settings' : undefined, head: { fallback: '/profile' },
       html: `<div class="pad col g14">${adm ? `<div class="card row g12">${U.avatar(me, 48)}<div class="f1"><b>${esc(me.name)}</b><div class="xs mu">${esc(me.email)}</div></div>${U.tag('Quản trị', 'purple')}</div>` : ''}
-        <h3 class="h2">Thông báo</h3>${tg('notifEvents', 'Sự kiện', 'Nhắc lịch, cập nhật sự kiện', 'calendar-days')}${tg('notifCommunity', 'Cộng đồng', 'Bình luận, lượt thích, CLB', 'users')}${tg('notifOpps', 'Cơ hội', 'Học bổng, thực tập, trạng thái hồ sơ', 'briefcase')}${tg('notifEmail', 'Email', 'Nhận bản tin hằng tuần', 'envelope')}
-        <h3 class="h2">Giao diện</h3>${tg('dark', 'Chế độ tối', 'Giảm chói khi dùng ban đêm', 'moon')}
-        <div class="card col g8"><div class="row g12">${U.ibox('language', 'blue', 40, 16)}<b class="sm f1">Cỡ chữ</b></div>${U.chips([['sm', 'Nhỏ'], ['md', 'Vừa'], ['lg', 'Lớn']], s.font, 'fontSize', 'v')}</div>
-        <h3 class="h2">Tài khoản</h3><div class="col g8">${[['/password', 'lock', 'Đổi mật khẩu'], ['/security', 'shield-halved', 'Bảo mật & thiết bị'], ['/help', 'circle-question', 'Trợ giúp & hỗ trợ'], ['/feedback', 'paper-plane', 'Góp ý & báo lỗi']].map(([p, i, l]) => `<button class="card row g12 clk" data-go="${p}">${U.ibox(i, 'gray', 40, 16)}<b class="sm f1 tl">${l}</b>${ic('chevron-right', 13, 'mu')}</button>`).join('')}</div>
+        <div class="glbl">Thông báo</div><div class="grp">${tg('notifEvents', 'Sự kiện', 'Nhắc lịch, cập nhật sự kiện', 'calendar-days', 'blue')}${tg('notifCommunity', 'Cộng đồng', 'Bình luận, lượt thích, CLB', 'users', 'purple')}${tg('notifOpps', 'Cơ hội', 'Học bổng, thực tập, hồ sơ', 'briefcase', 'green')}${tg('notifEmail', 'Email', 'Nhận bản tin hằng tuần', 'envelope', 'orange')}</div>
+        <div class="glbl">Giao diện</div><div class="grp">${tg('dark', 'Chế độ tối', 'Giảm chói khi dùng ban đêm', 'moon', 'purple')}<div class="gr col">${`<div class="row g12 w100">${U.ibox('language', 'orange', 36, 14)}<span class="f1">Cỡ chữ</span></div>`}${U.chips([['sm', 'Nhỏ'], ['md', 'Vừa'], ['lg', 'Lớn']], s.font, 'fontSize', 'v')}</div></div>
+        <div class="glbl">Hỗ trợ</div><div class="grp">${[['/password', 'key', 'Đổi mật khẩu', 'red'], ['/security', 'shield-halved', 'Bảo mật & thiết bị', 'green'], ['/help', 'circle-question', 'Trung tâm trợ giúp', 'blue'], ['/feedback', 'paper-plane', 'Góp ý & báo lỗi', 'purple']].map(([p, i, l, t]) => `<button class="gr" data-go="${p}">${U.ibox(i, t, 36, 14)}<span class="f1 tl">${l}</span>${ic('chevron-right', 12, 'mu')}</button>`).join('')}</div>
         <button class="btn danger-o block" data-act="logout">${ic('right-from-bracket', 15)} Đăng xuất</button><button class="link c sm" data-act="resetData">Đặt lại dữ liệu demo</button></div>`,
     };
   };
@@ -153,7 +156,7 @@
   CC.forms.pw = (d, f) => { if (d.pass.length < 6) return CC.setErr(f, 'pass', 'Mật khẩu tối thiểu 6 ký tự'); if (d.pass !== d.pass2) return CC.setErr(f, 'pass2', 'Mật khẩu nhập lại không khớp'); const r = api.changePassword(d.old, d.pass); if (r.err) return CC.setErr(f, 'old', r.err); CC.toast('Đã đổi mật khẩu'); CC.go('/settings', true); };
   V.security = () => ({
     title: 'Bảo mật & thiết bị', head: { back: true, fallback: '/settings' },
-    html: `<div class="pad col g12"><div class="card row g12">${U.ibox('circle-check', 'green', 44, 18)}<div class="f1"><b class="sm">Tài khoản được bảo vệ</b><div class="xs mu">Mật khẩu mạnh, không có hoạt động bất thường</div></div></div><h3 class="h2">Thiết bị đăng nhập</h3>
+    html: `<div class="pad col g12"><div class="card row g12">${U.ibox('circle-check', 'green', 42, 18)}<div class="f1"><b>Tài khoản được bảo vệ</b><div class="xs mu">Mật khẩu mạnh, không có hoạt động bất thường</div></div></div><h3 class="h2">Thiết bị đăng nhập</h3>
       ${[['Trình duyệt này', 'Đang hoạt động', true], ['iPhone 14 · Safari', '2 ngày trước', false], ['Windows · Chrome', '1 tuần trước', false]].map(([n, t, cur]) => `<div class="card row g12">${U.ibox('mobile-screen', 'blue', 40, 16)}<div class="f1"><b class="sm">${n}</b><div class="xs mu">${t}</div></div>${cur ? U.tag('Hiện tại', 'green') : `<button class="btn sm ghost" data-act="signOutDev">Đăng xuất</button>`}</div>`).join('')}</div>`,
   });
   CC.acts.signOutDev = (a) => { a.closest('.card').remove(); CC.toast('Đã đăng xuất thiết bị'); };

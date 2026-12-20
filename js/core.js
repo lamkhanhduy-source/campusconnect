@@ -327,9 +327,9 @@
   CC.header = (v) => {
     if (v.head === false) return '';
     const h = v.head || {};
-    const left = h.menu ? `<button class="hbtn" data-act="menu" aria-label="Menu">${ic('bars', 18)}</button>` : h.back === false ? '<span class="hbtn ph"></span>' : `<button class="hbtn" data-act="back" ${h.fallback ? `data-fb="${h.fallback}"` : ''} aria-label="Quay lại">${ic('chevron-left', 18)}</button>`;
+    const left = h.menu ? `<button class="hbtn" data-act="menu" aria-label="Menu">${ic('bars', 18)}</button>` : h.back === false ? '<span class="hbtn ph"></span>' : `<button class="hbtn" data-act="back" ${`data-fb="${h.fallback || '/home'}"`} aria-label="Quay lại">${ic('chevron-left', 18)}</button>`;
     const title = h.logo ? `<span class="hlogo"><img src="assets/logo.svg" alt="" width="28" height="28"><b>CampusConnect</b></span>` : `<h1 class="htitle">${esc(v.title || '')}</h1>`;
-    const right = (h.right || []).map((b) => `<button class="hbtn" ${b.act ? `data-act="${b.act}"` : `data-go="${b.go}"`} ${b.data || ''} aria-label="${esc(b.label || '')}">${ic(b.icon, 18)}${b.badge ? `<i class="badge">${b.badge}</i>` : ''}</button>`).join('') || '<span class="hbtn ph"></span>';
+    const right = (h.right || (h.menu ? [{ icon: 'bell', go: '/notifications', badge: api.unread() ? 1 : '', label: 'Thông báo' }] : [{ icon: 'bell', go: '/notifications', badge: api.unread() ? 1 : '', label: 'Thông báo' }])).map((b) => `<button class="hbtn" ${b.act ? `data-act="${b.act}"` : `data-go="${b.go}"`} ${b.data || ''} aria-label="${esc(b.label || '')}">${ic(b.icon, 18)}${b.badge ? `<i class="badge">${b.badge}</i>` : ''}</button>`).join('') || '<span class="hbtn ph"></span>';
     return `<header class="head">${left}${title}<div class="hr">${right}</div></header>`;
   };
   CC.tabbar = (cur) => {

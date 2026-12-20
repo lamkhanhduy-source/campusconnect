@@ -1,0 +1,43 @@
+/* v2-c: chỉnh riêng từng nhóm màn hình cho khớp bộ SVG */
+/* nhóm hàng (cài đặt, hồ sơ) */
+.grp{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:0 13px;width:100%}
+.gr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left;font-weight:600;font-size:14px;color:var(--ink)}
+.gr:last-child{border-bottom:0}.gr.col{flex-direction:column;align-items:flex-start;gap:10px}.gr .fw4{font-weight:400;margin-top:1px}
+.gr .chips{gap:8px}
+.glbl{font-size:12px;font-weight:600;color:var(--mu);margin:2px 0 -6px}
+.glbl2{font-size:12px;font-weight:600;color:var(--mu)}
+.tgl{width:42px;height:24px;border-radius:12px;background:#C9D6E8}.tgl i{width:18px;height:18px;top:3px;left:3px}.tgl.on i{left:21px}
+/* thông báo */
+.nrow{padding:13px;gap:12px;align-items:center}.nrow b{font-size:14px;font-weight:600;display:block}.nrow p{margin-top:2px}
+.nrow.unread{background:#EDF5FF;border-color:var(--line)}
+[data-theme=dark] .nrow.unread{background:#16335c}
+.ud{width:9px;height:9px}
+/* lịch */
+.calnav{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;margin-top:2px}
+.calcard{padding:12px 14px 14px}
+.cal{gap:2px 0}.cal em{font-size:11px;font-weight:600;color:var(--mu);padding:8px 0}
+.day{isolation:isolate;aspect-ratio:auto;height:42px;width:100%;font-size:12px;font-weight:600;border-radius:0;background:none!important;color:var(--ink)}
+.day.today,.day.sel{color:#fff}
+.day.today::before,.day.sel::before{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-15px 0 0 -14px;border-radius:50%;background:var(--btn);z-index:-1}
+.day.today{color:#fff}.day.sel{color:#fff}
+.dots{bottom:2px}.day.sel .dots b{background:currentColor}
+.calrow{border-left:4px solid var(--pri);border-radius:12px;padding:12px 14px}.calrow b{font-size:14px;font-weight:600}
+.calrow.c-purple{border-left-color:#7C6CF0}.calrow.c-orange{border-left-color:#F59E0B}.calrow.c-red{border-left-color:#EF5B5B}.calrow.c-green{border-left-color:#2FB98A}.calrow.c-blue{border-left-color:#1565D8}
+.legend{font-size:11px}
+/* hồ sơ */
+.phead{padding:20px 16px 16px;gap:4px}.phead .h1{font-size:22px;margin-top:6px}
+.phead .btn.sm{margin-top:6px}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-top:14px;text-align:center}
+.pstats b{display:block;font-size:14px;font-weight:700}.pstats span{font-size:11px;color:var(--mu)}
+.profhead{background:var(--card);color:var(--ink)}
+/* hàng thẻ tổng quát trong màn của nhóm C */
+.card.row b.sm{font-size:14px;font-weight:600}
+/* admin */
+.stat .big{font-size:22px}
+.admline{width:100%;height:150px;display:block;margin-top:8px}
+.exbtn.btn.sq{width:46px;height:46px;flex:none;padding:0}
+.stat .ibox{margin-bottom:12px}
+.card.col .btn.sm,.card .btn.sm.f1{height:32px}
+.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.faq summary::-webkit-details-marker{display:none}.faq summary svg{color:var(--mu2);transition:.2s}.faq[open] summary svg{transform:rotate(180deg)}
+.faq{padding:14px 15px;border-bottom:1px solid var(--line)}

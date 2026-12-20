@@ -13,14 +13,18 @@
   const seatBar = (e) => { const n = api.regCount(e), p = Math.min(100, Math.round((n / e.cap) * 100)); return `<div class="seat"><div class="bar"><i style="width:${p}%"></i></div><span class="xs mu">${n}/${e.cap} người đăng ký</span></div>`; };
   const eventCard = (e, compact) => {
     const c = CC.CATS[e.cat], reg = api.myReg(e.id), saved = api.isSaved('events', e.id), st = api.evState(e), full = api.seatsLeft(e) <= 0;
-    return `<article class="card ev ${compact ? 'compact' : ''}" data-go="/events/${e.id}">
-      <div class="evc">${U.cover(e.cat, compact ? 96 : 110)}<button class="fab-save ${saved ? 'on' : ''}" data-act="saveEv" data-id="${e.id}" aria-label="Lưu sự kiện">${ic('bookmark', 14)}</button></div>
+    const btn = reg ? `<button class="btn sm light block" data-go="/ticket/${reg.id}">${ic('qrcode', 12)} Xem vé QR</button>` : st === 'ended' ? '' : `<button class="btn sm light block" ${full ? 'disabled' : `data-go="/events/${e.id}/register"`}>${full ? 'Hết chỗ' : 'Đăng ký'}</button>`;
+    if (!compact) return `<article class="card ev grid" data-go="/events/${e.id}">
+      <div class="evc">${U.cover(e.cat, 96, 12)}<button class="fab-save ${saved ? 'on' : ''}" data-act="saveEv" data-id="${e.id}" aria-label="Lưu sự kiện">${ic('bookmark', 12)}</button></div>
+      <div class="evb"><h3 class="evt">${esc(e.title)}</h3>
+      <div class="meta">${ic('calendar-days', 12)}<span>${fmtDate(e.start)}</span></div>
+      <div class="meta">${ic('location-dot', 12)}<span>${esc(e.place)}</span></div>${btn}</div></article>`;
+    return `<article class="card ev compact" data-go="/events/${e.id}">
+      <div class="evc">${U.cover(e.cat, 96, 12)}</div>
       <div class="evb"><div class="row g6 wrap">${U.tag(c.name, c.tone)}${e.fee ? U.tag(money(e.fee), 'orange') : U.tag('Miễn phí', 'green')}${eventStatusTag(e)}</div>
       <h3 class="evt">${esc(e.title)}</h3>
       <div class="meta">${ic('calendar-days', 12)}<span>${fmtDate(e.start)} · ${fmtTime(e.start)}</span></div>
-      <div class="meta">${ic('location-dot', 12)}<span>${esc(e.place)}</span></div>
-      ${compact ? '' : seatBar(e)}
-      ${reg ? `<button class="btn sm ghost block" data-go="/ticket/${reg.id}">${ic('qrcode', 13)} Xem vé QR</button>` : st === 'ended' ? '' : `<button class="btn sm block" ${full ? 'disabled' : `data-go="/events/${e.id}/register"`}>${full ? 'Hết chỗ' : 'Đăng ký'}</button>`}</div></article>`;
+      <div class="meta">${ic('location-dot', 12)}<span>${esc(e.place)}</span></div></div></article>`;
   };
   CC.eventCard = eventCard;
   CC.acts.saveEv = (a, ev) => { ev.stopPropagation(); const on = api.toggleSave('events', a.dataset.id); CC.toast(on ? 'Đã lưu sự kiện' : 'Đã bỏ lưu'); CC.rerender(); };
@@ -42,32 +46,35 @@
     const feat = rec[0], myUp = api.myRegs().filter((r) => r.status === 'confirmed' && api.evState(api.event(r.eventId)) !== 'ended').length;
     const ns = api.myNotifs().slice(0, 3), opps = db().jobs.filter((j) => j.deadline > Date.now()).sort((a, b) => a.deadline - b.deadline).slice(0, 2);
     const learning = db().courses.map((c) => ({ c, p: api.pct(c) })).filter((x) => x.p > 0 && x.p < 100)[0];
-    const grid = [['/events', 'calendar-days', 'Sự kiện', 'blue'], ['/learn', 'book-open', 'Học tập', 'purple'], ['/opps', 'briefcase', 'Cơ hội', 'orange'], ['/community', 'users', 'Cộng đồng', 'green'], ['/calendar', 'calendar-check', 'Lịch', 'blue'], ['/clubs', 'people-group', 'CLB', 'pink'], ['/my-events', 'qrcode', 'Vé của tôi', 'purple'], ['/search', 'magnifying-glass', 'Tìm kiếm', 'green']];
+    const grid = [['/events', 'calendar-days', 'Sự kiện', 'orange'], ['/learn', 'book-open', 'Học tập', 'blue'], ['/opps', 'briefcase', 'Cơ hội', 'green'], ['/community', 'users', 'Cộng đồng', 'purple'], ['/calendar', 'calendar-check', 'Lịch', 'red'], ['/clubs', 'people-group', 'CLB', 'gray'], ['/my-events', 'qrcode', 'Mã QR', 'blue'], ['/search', 'magnifying-glass', 'Tìm kiếm', 'green']];
     return {
       title: 'Trang chủ', tab: 'home', head: { menu: true, logo: true, right: [{ icon: 'bell', go: '/notifications', badge: api.unread() || '', label: 'Thông báo' }] },
       html: `<div class="pad col g16">
         <div><h1 class="h1">Xin chào, ${esc(me.name.split(' ').slice(-1)[0])}! 👋</h1><p class="mu sm">Chào mừng bạn quay trở lại!</p></div>
         <button class="searchbox" data-go="/search">${ic('magnifying-glass', 15)}<span>Tìm kiếm khóa học, sự kiện, tài liệu...</span></button>
-        ${feat ? `<div class="banner" data-go="/events/${feat.id}"><img src="assets/art_${feat.cat}.svg" alt=""><div class="bt"><b class="h2">${esc(feat.title)}</b><span class="sm">${fmtLong(feat.start)} · ${esc(feat.place)}</span><span class="btn sm light">Xem chi tiết</span></div></div>` : ''}
-        <div class="qgrid">${grid.map(([p, i, l, t]) => `<button class="q" data-go="${p}">${U.ibox(i, t, 46, 20)}<span>${l}</span></button>`).join('')}</div>
+        ${feat ? `<div class="banner" data-go="/events/${feat.id}"><img src="assets/art_campus.svg" alt=""><div class="bt"><b class="h2">${esc(feat.title)}</b><span class="sm">${fmtLong(feat.start)} · ${esc(feat.place)}</span><span class="btn sm light">Xem chi tiết</span></div></div>` : ''}
+        <div class="qgrid">${grid.map(([p, i, l, t]) => `<button class="q" data-go="${p}">${U.ibox(i, t, 52, 21)}<span>${l}</span></button>`).join('')}</div>
         <div class="stats">
-          <div class="card stat" data-go="/my-events">${U.ibox('calendar-days', 'blue', 38, 16)}<b>${myUp}</b><span>Sự kiện sắp tham gia</span></div>
-          <div class="card stat" data-go="/notifications">${U.ibox('bell', 'orange', 38, 16)}<b>${api.unread()}</b><span>Thông báo mới</span></div>
-          <div class="card stat" data-go="/opps">${U.ibox('briefcase', 'green', 38, 16)}<b>${db().jobs.filter((j) => j.deadline > Date.now()).length}</b><span>Cơ hội đang mở</span></div>
-          <div class="card stat" data-go="/achievements">${U.ibox('trophy', 'purple', 38, 16)}<b>${st.points}</b><span>Điểm rèn luyện</span></div></div>
+          <div class="card stat" data-go="/my-events">${U.ibox('calendar-days', 'blue', 36, 15)}<b>${myUp}</b><span>Sự kiện sắp tham gia</span></div>
+          <div class="card stat" data-go="/notifications">${U.ibox('bell', 'orange', 36, 15)}<b>${api.unread()}</b><span>Thông báo mới</span></div>
+          <div class="card stat" data-go="/opps">${U.ibox('briefcase', 'green', 36, 15)}<b>${db().jobs.filter((j) => j.deadline > Date.now()).length}</b><span>Cơ hội đang mở</span></div>
+          <div class="card stat" data-go="/achievements">${U.ibox('trophy', 'purple', 36, 15)}<b>${st.points}</b><span>Điểm rèn luyện</span></div></div>
         ${learning ? `<section><div class="sec"><h2 class="h2">Tiếp tục học</h2><a class="link sm" href="#/learn">Xem tất cả</a></div><div class="card row g12 clk" data-go="/learn/${learning.c.id}">${U.ibox('book-open', 'purple', 46, 20)}<div class="f1"><b>${esc(learning.c.title)}</b><div class="bar mt4"><i style="width:${learning.p}%"></i></div><span class="xs mu">Đã học ${learning.p}%</span></div>${ic('chevron-right', 14, 'mu')}</div></section>` : ''}
-        <section><div class="sec"><h2 class="h2">Sự kiện dành cho bạn</h2><a class="link sm" href="#/events">Xem tất cả</a></div><div class="hscroll">${rec.slice(0, 5).map((e) => eventCard(e, true)).join('')}</div></section>
+        <section><div class="sec"><h2 class="h2">Sự kiện sắp diễn ra</h2><a class="link sm" href="#/events">Xem tất cả</a></div><div class="grid2 evgrid">${rec.slice(0, 2).map((e) => eventCard(e)).join('')}</div></section>
         <section><div class="sec"><h2 class="h2">Thông báo mới nhất</h2><a class="link sm" href="#/notifications">Xem tất cả</a></div><div class="col g8">${ns.map(notifRow).join('') || '<p class="mu sm">Chưa có thông báo.</p>'}</div></section>
-        <section><div class="sec"><h2 class="h2">Cơ hội nổi bật</h2><a class="link sm" href="#/opps">Xem tất cả</a></div><div class="col g8">${opps.map((j) => CC.oppRow(j)).join('')}</div></section></div>`,
+        <section><div class="sec"><h2 class="h2">Cơ hội nổi bật</h2><a class="link sm" href="#/opps">Xem tất cả</a></div><div class="col g8">${opps.map((j) => CC.oppRow(j, true)).join('')}</div></section></div>`,
     };
   };
-  const notifRow = (n) => `<div class="card row g12 clk ${n.read ? '' : 'unread'}" data-go="/notification/${n.id}">${U.ibox(n.icon, n.tone, 42, 17)}<div class="f1"><b class="sm">${esc(n.title)}</b><div class="xs mu">${rel(n.ts)}</div></div>${ic('chevron-right', 13, 'mu')}</div>`;
+  const notifRow = (n) => `<div class="card row g12 clk ${n.read ? '' : 'unread'}" data-go="/notification/${n.id}">${U.ibox(n.icon, n.tone, 36, 14)}<div class="f1"><b>${esc(n.title)}</b><div class="xs mu">${rel(n.ts)}</div></div>${ic('chevron-right', 13, 'mu')}</div>`;
   CC.notifRow = notifRow;
   CC.acts.menu = () => {
-    const me = api.me(), adm = me.role === 'admin';
-    const items = adm ? [['/admin', 'gauge', 'Tổng quan'], ['/admin/users', 'users', 'Người dùng'], ['/admin/content', 'file-lines', 'Duyệt nội dung'], ['/admin/checkin', 'qrcode', 'Check-in sự kiện'], ['/admin/reports', 'chart-column', 'Báo cáo'], ['/settings', 'gear', 'Cài đặt']]
-      : [['/profile', 'user', 'Hồ sơ cá nhân'], ['/learn', 'book-open', 'Học tập'], ['/docs', 'folder-open', 'Tài liệu'], ['/clubs', 'people-group', 'Câu lạc bộ'], ['/opps', 'briefcase', 'Cơ hội'], ['/calendar', 'calendar-check', 'Lịch cá nhân'], ['/my-events', 'ticket', 'Vé của tôi'], ['/saved', 'bookmark', 'Đã lưu'], ...(me.role === 'organizer' ? [['/organizer/new', 'plus', 'Tạo sự kiện'], ['/admin/checkin', 'qrcode', 'Check-in sự kiện']] : []), ['/settings', 'gear', 'Cài đặt'], ['/help', 'circle-question', 'Trợ giúp']];
-    CC.sheet(`<div class="row g12 mb">${U.avatar(me, 48)}<div><b>${esc(me.name)}</b><div class="xs mu">${esc(me.email)}</div></div></div><div class="menu">${items.map(([p, i, l]) => `<button data-go="${p}">${ic(i, 16)}<span>${l}</span>${ic('chevron-right', 12, 'mu')}</button>`).join('')}<button class="red" data-act="logout">${ic('right-from-bracket', 16)}<span>Đăng xuất</span></button></div>`);
+    const me = api.me(), adm = me.role === 'admin', un = api.unread();
+    const items = adm ? [['/admin', 'gauge', 'Tổng quan', 'blue'], ['/admin/users', 'users', 'Người dùng', 'purple'], ['/admin/content', 'file-lines', 'Duyệt nội dung', 'orange'], ['/admin/checkin', 'qrcode', 'Check-in sự kiện', 'green'], ['/admin/reports', 'chart-column', 'Báo cáo', 'blue'], ['/settings', 'gear', 'Cài đặt', 'gray']]
+      : [['/home', 'house', 'Trang chủ', 'blue'], ['/learn', 'book-open', 'Học tập', 'blue'], ['/events', 'calendar-days', 'Sự kiện', 'gray'], ['/community', 'users', 'Cộng đồng', 'purple'], ['/opps', 'briefcase', 'Cơ hội', 'green'], ['/calendar', 'calendar-check', 'Lịch cá nhân', 'green'], ['/notifications', 'bell', 'Thông báo', 'orange'], ['/profile', 'user', 'Hồ sơ', 'purple'], ['/settings', 'gear', 'Cài đặt', 'gray'], ...(me.role === 'organizer' ? [['/organizer/new', 'plus', 'Tạo sự kiện', 'blue']] : []), ['/saved', 'bookmark', 'Đã lưu', 'purple']];
+    CC.sheet(`<div class="menuhead"><h2>Menu</h2><button class="hbtn" data-act="closeLayer" aria-label="Đóng">${ic('xmark', 18)}</button></div>
+      <button class="card row g12 menuuser" data-go="${adm ? '/settings' : '/profile'}">${U.avatar(me, 48)}<div class="f1 tl"><b>${esc(me.name)}</b><div class="xs mu">Xem hồ sơ</div></div>${ic('chevron-right', 13, 'mu')}</button>
+      <div class="card menulist">${items.map(([p, i, l, t]) => `<button data-go="${p}">${U.ibox(i, t, 34, 14)}<span>${l}</span>${p === '/notifications' && un ? `<em class="mbadge">${un}</em>` : ''}${ic('chevron-right', 12, 'mu')}</button>`).join('')}<button class="red" data-act="logout">${U.ibox('right-from-bracket', 'red', 34, 14)}<span>Đăng xuất</span></button></div>`);
+    const sh = document.querySelector('#layer .sheet'); if (sh) sh.classList.add('menupage');
   };
   CC.acts.logout = () => CC.dialog({ icon: 'right-from-bracket', tone: 'red', title: 'Đăng xuất?', text: 'Bạn sẽ cần đăng nhập lại để tiếp tục sử dụng CampusConnect.', ok: 'Đăng xuất', danger: true, onOk: () => { api.logout(); CC.toast('Đã đăng xuất'); CC.go('/welcome', true); } });
   CC.closeLayerThen = (f) => { CC.closeLayer(); f(); };
@@ -123,11 +130,13 @@
   V.events = () => {
     const f = evFilter(); CC.q.evTab = CC.q.evTab || 'all';
     const nf = (f.fee !== 'all') + (f.time !== 'all') + (f.sort !== 'soon');
-    const part = () => { const l = filterEvents(); return l.length ? `<p class="mu sm">${l.length} sự kiện</p><div class="col g12">${l.map((e) => eventCard(e)).join('')}</div>` : U.empty('calendar-days', 'Không có sự kiện phù hợp', 'Hãy thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.', '<button class="btn sm" data-act="evReset">Xóa bộ lọc</button>'); };
+    const part = () => { const l = filterEvents(); return l.length ? `<div class="grid2 evgrid">${l.map((e) => eventCard(e)).join('')}</div>` : U.empty('calendar-days', 'Không có sự kiện phù hợp', 'Hãy thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.', '<button class="btn sm" data-act="evReset">Xóa bộ lọc</button>'); };
     return {
-      title: 'Sự kiện', tab: 'events', head: { back: false, right: [{ icon: 'ticket', go: '/my-events', label: 'Vé của tôi' }] }, partials: { ev: part },
-      html: `<div class="pad col g12"><div class="row g8"><label class="searchbox in f1">${ic('magnifying-glass', 15)}<input data-input="evq" id="evq" value="${esc(f.q)}" placeholder="Tìm sự kiện..."></label><button class="btn ghost sq" data-act="evFilterSheet" aria-label="Bộ lọc">${ic('sliders', 16)}${nf ? `<i class="badge">${nf}</i>` : ''}</button></div>
+      title: 'Sự kiện & Hoạt động', tab: 'events', head: { fallback: '/home' }, partials: { ev: part },
+      html: `<div class="pad col g12"><label class="searchbox in">${ic('magnifying-glass', 15)}<input data-input="evq" id="evq" value="${esc(f.q)}" placeholder="Tìm kiếm sự kiện..."><button type="button" class="sbtn" data-act="evFilterSheet" aria-label="Bộ lọc">${ic('sliders', 16)}${nf ? `<i class="badge">${nf}</i>` : ''}</button></label>
         <div class="chips scrollx">${[['all', 'Tất cả'], ...Object.entries(CC.CATS).map(([k, c]) => [k, c.name])].map(([k, l]) => `<button class="chip ${f.cat === k ? 'on' : ''}" data-act="evCat" data-v="${k}">${l}</button>`).join('')}</div>
+        ${(f.cat === 'all' && !f.q) ? `<div class="evfeat" data-go="/events/${(api.publishedEvents().filter((e) => api.evState(e) !== 'ended').sort((a, b) => a.start - b.start)[0] || {}).id}"><img src="assets/art_${(api.publishedEvents().filter((e) => api.evState(e) !== 'ended').sort((a, b) => a.start - b.start)[0] || { cat: 'tech' }).cat}.svg" alt=""><b>${esc((api.publishedEvents().filter((e) => api.evState(e) !== 'ended').sort((a, b) => a.start - b.start)[0] || {}).title || '')}</b></div>` : ''}
+        <div class="sec"><h2 class="h2">Sự kiện nổi bật</h2><a class="link" href="#/my-events">Sự kiện đã đăng ký</a></div>
         <div id="p-ev">${part()}</div></div>`,
     };
   };
@@ -160,8 +169,8 @@
     else if (e.status !== 'published') cta = `<button class="btn block" disabled>${e.status === 'pending' ? 'Đang chờ duyệt' : 'Không được duyệt'}</button>`;
     else cta = `<button class="btn block" data-go="/events/${e.id}/register">Đăng ký tham gia${e.fee ? ' · ' + money(e.fee) : ''}</button>`;
     return {
-      title: 'Chi tiết sự kiện', head: { back: true, fallback: '/events', right: [{ icon: 'share-nodes', act: 'share', data: `data-h="#/events/${e.id}" data-t="${esc(e.title)}"`, label: 'Chia sẻ' }] },
-      html: `<div class="pad col g14 bottom-cta">${U.cover(e.cat, 170, 18)}
+      title: 'Chi tiết sự kiện', tab: 'events', head: { back: true, fallback: '/events' },
+      html: `<div class="pad col g14 bottom-cta">${U.cover(e.cat, 190, 16)}
         <div class="row g6 wrap">${U.tag(c.name, c.tone)}${e.fee ? U.tag(money(e.fee), 'orange') : U.tag('Miễn phí', 'green')}${eventStatusTag(e)}${e.status === 'pending' ? U.tag('Chờ duyệt', 'orange') : ''}</div>
         <h1 class="h1">${esc(e.title)}</h1>
         <div class="card col g10"><div class="meta">${ic('calendar-days', 14)}<span>${fmtLong(e.start)}</span></div><div class="meta">${ic('clock', 14)}<span>${fmtTime(e.start)} – ${fmtTime(e.start + e.dur * 36e5)}</span></div><div class="meta">${ic('location-dot', 14)}<span>${esc(e.place)}</span></div><div class="meta">${ic('wallet', 14)}<span>${money(e.fee)}</span></div>${seatBar(e)}</div>
@@ -170,7 +179,7 @@
         <section><h2 class="h2">Thông tin chi tiết</h2><p class="mu desc">${esc(e.desc)}</p></section>
         <section><h2 class="h2">Chương trình</h2><div class="card agenda">${e.agenda.map(([t, x]) => `<div class="row g12"><b class="tm">${t}</b><span>${esc(x)}</span></div>`).join('') || '<span class="mu sm">Đang cập nhật</span>'}</div></section>
         ${reviews.length ? `<section><h2 class="h2">Đánh giá từ người tham gia</h2><div class="col g8">${reviews.map((r) => { const u = api.user(r.uid); return `<div class="card"><div class="row g8">${U.avatar(u, 32)}<b class="sm f1">${esc(u.name)}</b><span class="stars">${U.stars(r.rating.stars, 11)}</span></div><p class="sm mt4">${esc(r.rating.text || '')}</p></div>`; }).join('')}</div></section>` : ''}
-      </div><div class="cta"><button class="btn ghost sq ${saved ? 'on' : ''}" data-act="saveEv" data-id="${e.id}" aria-label="Lưu">${ic('bookmark', 16)}</button>${cta}</div>`,
+      </div><div class="cta"><button class="btn ghost sq ${saved ? 'on' : ''}" data-act="saveEv" data-id="${e.id}" aria-label="Lưu">${ic('bookmark', 15)}</button><button class="btn ghost sq" data-act="share" data-h="#/events/${e.id}" data-t="${esc(e.title)}" aria-label="Chia sẻ">${ic('share-nodes', 15)}</button>${cta}</div>`,
     };
   };
 
@@ -207,32 +216,33 @@
     const e = api.event(r.eventId), stt = r.status === 'cancelled' ? ['Đã hủy', 'red'] : r.checkedIn ? ['Đã check-in', 'green'] : api.evState(e) === 'ended' ? ['Hết hạn', 'gray'] : ['Hợp lệ', 'blue'];
     const fresh = CC.q.newReg === r.id;
     return {
-      title: 'Vé của tôi', head: { back: true, fallback: '/my-events' },
-      html: `<div class="pad col g14">${fresh ? `<div class="note ok">${ic('circle-check', 15)} Đăng ký thành công! Vé điện tử đã được lưu vào mục "Vé của tôi".</div>` : ''}
-        <div class="card ticket col c g10 ${r.status === 'cancelled' ? 'dim' : ''}"><h2 class="h2">${esc(e.title)}</h2><span class="mu sm">${fmtLong(e.start)} · ${fmtTime(e.start)}</span>
-          <div class="qrbox">${U.qr('CAMPUSCONNECT|TICKET|' + r.code, 188)}${r.status === 'cancelled' ? '<div class="stamp">ĐÃ HỦY</div>' : r.checkedIn ? '<div class="stamp ok">ĐÃ CHECK-IN</div>' : ''}</div>
-          <b class="code">${r.code}</b>${U.tag(stt[0], stt[1])}<hr class="w100">
-          <div class="kv w100"><span>Người tham gia</span><b>${esc(r.form.name)}</b></div><div class="kv w100"><span>MSSV</span><b>${esc(r.form.sid)}</b></div><div class="kv w100"><span>Địa điểm</span><b>${esc(e.place)}</b></div><div class="kv w100"><span>Thời gian</span><b>${fmtTime(e.start)} – ${fmtTime(e.start + e.dur * 36e5)}</b></div></div>
-        <p class="c xs mu">Đưa mã này cho ban tổ chức để check-in tại cổng.</p>
-        <div class="row g8"><button class="btn ghost f1" data-act="dlTicket" data-id="${r.id}">${ic('download', 14)} Tải mã QR</button><button class="btn ghost f1" data-go="/events/${e.id}">Xem sự kiện</button></div>
-        ${r.checkedIn && !r.rating ? `<button class="btn block" data-go="/events/${e.id}/rate">${ic('star', 15)} Đánh giá sự kiện</button>` : ''}
-        ${r.status === 'confirmed' && !r.checkedIn && api.evState(e) !== 'ended' ? `<button class="btn danger-o block" data-act="cancelReg" data-id="${r.id}">Hủy đăng ký</button>` : ''}</div>`,
+      title: 'QR Check-in', tab: 'events', head: { back: true, fallback: '/my-events' },
+      html: `<div class="pad col g14">${fresh ? `<div class="note ok">${ic('circle-check', 15)} Đăng ký thành công! Vé điện tử đã được lưu vào mục "Sự kiện đã đăng ký".</div>` : ''}
+        <div class="card ticket col c g10 ${r.status === 'cancelled' ? 'dim' : ''}"><h2 class="tk-h">Mã QR tham gia sự kiện</h2><span class="mu tk-s">${esc(e.title)}</span>
+          <div class="qrbox qrdash">${U.qr('CAMPUSCONNECT|TICKET|' + r.code, 210)}${r.status === 'cancelled' ? '<div class="stamp">ĐÃ HỦY</div>' : r.checkedIn ? '<div class="stamp ok">ĐÃ CHECK-IN</div>' : ''}</div>
+          <b class="tk-n">${esc(r.form.name)}</b><span class="mu xs">MSSV: ${esc(r.form.sid)} · Mã vé ${r.code} ${U.tag(stt[0], stt[1])}</span>
+          <span class="xs">${ic('clock', 11)} ${fmtDate(e.start)} · ${fmtTime(e.start)} – ${fmtTime(e.start + e.dur * 36e5)} · ${esc(e.place)}</span></div>
+        <div class="row g10"><button class="btn f1" data-act="dlTicket" data-id="${r.id}">${ic('download', 14)} Tải xuống</button><button class="btn ghost f1" data-act="rerender">${ic('rotate', 14)} Làm mới</button></div>
+        <p class="c xs mu">Đưa mã cho ban tổ chức quét tại cửa vào.</p>
+        <div class="row g10"><button class="btn light f1 sm" data-go="/events/${e.id}">Xem sự kiện</button>${r.checkedIn && !r.rating ? `<button class="btn light f1 sm" data-go="/events/${e.id}/rate">${ic('star', 13)} Đánh giá</button>` : ''}${r.status === 'confirmed' && !r.checkedIn && api.evState(e) !== 'ended' ? `<button class="btn sm light danger f1" data-act="cancelReg" data-id="${r.id}">Hủy đăng ký</button>` : ''}</div></div>`,
       after() { CC.q.newReg = null; },
     };
   };
+  CC.acts.rerender = () => CC.rerender();
   CC.acts.dlTicket = (a) => { const r = db().regs.find((x) => x.id === a.dataset.id); const url = URL.createObjectURL(new Blob([U.qr('CAMPUSCONNECT|TICKET|' + r.code, 400)], { type: 'image/svg+xml' })); const l = document.createElement('a'); l.href = url; l.download = r.code + '.svg'; document.body.appendChild(l); l.click(); l.remove(); CC.toast('Đã tải mã QR'); };
   CC.acts.cancelReg = (a) => { const id = a.dataset.id; const r = db().regs.find((x) => x.id === id), e = api.event(r.eventId); CC.dialog({ title: 'Hủy đăng ký sự kiện?', text: `Bạn sẽ mất chỗ của mình tại "${e.title}". Bạn có thể đăng ký lại nếu sự kiện còn chỗ.`, ok: 'Hủy đăng ký', cancel: 'Giữ lại', danger: true, onOk: () => { api.cancelReg(id); CC.toast('Đã hủy đăng ký'); CC.rerender(); } }); };
 
   /* ---------- my events / saved ---------- */
   V.myEvents = () => {
-    const tab = (CC.q.myTab = CC.q.myTab || 'up'); const regs = api.myRegs();
-    const up = regs.filter((r) => r.status === 'confirmed' && api.evState(api.event(r.eventId)) !== 'ended'), past = regs.filter((r) => r.status === 'confirmed' && api.evState(api.event(r.eventId)) === 'ended'), can = regs.filter((r) => r.status === 'cancelled');
-    const list = { up, past, can }[tab];
-    const row = (r) => { const e = api.event(r.eventId); return `<div class="card col g10"><div class="row g12 clk" data-go="/events/${e.id}">${U.cover(e.cat, 60, 10).replace('class="cover"', 'class="cover" style="width:80px;flex:none"')}<div class="f1"><b class="sm">${esc(e.title)}</b><div class="xs mu mt4">${fmtDate(e.start)} · ${fmtTime(e.start)}</div><div class="xs mu">${esc(e.place)}</div></div></div>
-      <div class="row g8">${r.checkedIn ? U.tag('Đã check-in', 'green') : r.status === 'cancelled' ? U.tag('Đã hủy', 'red') : U.tag('Đã đăng ký', 'blue')}<span class="f1"></span>${r.status === 'confirmed' && !r.checkedIn && tab === 'up' ? `<button class="btn sm" data-go="/ticket/${r.id}">Mã QR</button><button class="btn sm ghost" data-act="cancelReg" data-id="${r.id}">Hủy</button>` : ''}${r.checkedIn && !r.rating ? `<button class="btn sm" data-go="/events/${e.id}/rate">Đánh giá</button>` : ''}${r.rating ? `<span class="stars">${U.stars(r.rating.stars, 12)}</span>` : ''}${r.status === 'cancelled' ? `<button class="btn sm ghost" data-go="/events/${e.id}">Đăng ký lại</button>` : ''}</div></div>`; };
+    const tab = (CC.q.myTab = CC.q.myTab || 'all'); const regs = api.myRegs();
+    const stOf = (r) => r.status === 'cancelled' ? 'can' : (r.checkedIn || api.evState(api.event(r.eventId)) === 'ended') ? 'past' : 'up';
+    const list = regs.filter((r) => tab === 'all' || stOf(r) === tab);
+    const row = (r) => { const e = api.event(r.eventId), k = stOf(r); const tag = r.status === 'cancelled' ? U.tag('Đã hủy', 'red') : r.checkedIn ? U.tag('Đã tham gia', 'green') : k === 'past' ? U.tag('Đã diễn ra', 'gray') : api.evState(e) === 'live' ? U.tag('Đang diễn ra', 'green') : e.status !== 'published' ? U.tag('Chờ duyệt', 'orange') : U.tag('Sắp diễn ra', 'blue');
+      return `<div class="card col g10 myev"><div class="row g12 clk top" data-go="/events/${e.id}"><img class="cover mythumb" src="assets/art_${e.cat}.svg" alt=""><div class="f1"><b class="evt">${esc(e.title)}</b><div class="xs mu mt4">${fmtDate(e.start)} · ${esc(e.place)}</div><div class="mt4">${tag}</div></div></div>
+      <div class="row g8"><button class="btn sm light f1" data-go="/events/${e.id}">Xem chi tiết</button>${r.status === 'confirmed' && !r.checkedIn && k === 'up' ? `<button class="btn sm ghost f1" data-go="/ticket/${r.id}">Mã QR</button>` : ''}${r.status === 'confirmed' && !r.checkedIn && k === 'up' && e.status !== 'published' ? `<button class="btn sm light danger f1" data-act="cancelReg" data-id="${r.id}">Hủy đăng ký</button>` : ''}${r.checkedIn && !r.rating ? `<button class="btn sm ghost f1" data-go="/events/${e.id}/rate">Đánh giá</button>` : ''}${r.rating ? `<span class="stars f1" style="justify-content:center">${U.stars(r.rating.stars, 12)}</span>` : ''}${r.status === 'cancelled' ? `<button class="btn sm ghost f1" data-go="/events/${e.id}">Đăng ký lại</button>` : ''}</div></div>`; };
     return {
-      title: 'Vé của tôi', head: { back: true, fallback: '/events' },
-      html: `<div class="pad col g12"><div class="tabs">${[['up', `Sắp tới (${up.length})`], ['past', `Đã qua (${past.length})`], ['can', `Đã hủy (${can.length})`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="myTab" data-v="${k}">${l}</button>`).join('')}</div>
+      title: 'Sự kiện đã đăng ký', tab: 'events', head: { back: true, fallback: '/events' },
+      html: `<div class="pad col g12"><div class="chips">${[['all', 'Tất cả'], ['up', 'Sắp diễn ra'], ['past', 'Đã diễn ra'], ['can', 'Đã hủy']].map(([k, l]) => `<button class="chip ${tab === k ? 'on' : ''}" data-act="myTab" data-v="${k}">${l}</button>`).join('')}</div>
         ${list.length ? list.map(row).join('') : U.empty('ticket', 'Chưa có sự kiện nào', 'Khám phá và đăng ký sự kiện đầu tiên của bạn!', '<button class="btn sm" data-go="/events">Khám phá sự kiện</button>')}</div>`,
     };
   };
@@ -243,7 +253,7 @@
       title: 'Đã lưu', head: { back: true, fallback: '/profile' },
       html: `<div class="pad col g14">${!ev.length && !jobs.length && !docs.length ? U.empty('bookmark', 'Chưa lưu mục nào', 'Bấm biểu tượng đánh dấu để lưu sự kiện, cơ hội hoặc tài liệu.') : ''}
         ${ev.length ? `<section><h2 class="h2 sec2">Sự kiện</h2><div class="col g10">${ev.map((e) => eventCard(e, true)).join('')}</div></section>` : ''}
-        ${jobs.length ? `<section><h2 class="h2 sec2">Cơ hội</h2><div class="col g10">${jobs.map((j) => CC.oppRow(j)).join('')}</div></section>` : ''}
+        ${jobs.length ? `<section><h2 class="h2 sec2">Cơ hội</h2><div class="col g10">${jobs.map((j) => CC.oppRow(j, true)).join('')}</div></section>` : ''}
         ${docs.length ? `<section><h2 class="h2 sec2">Tài liệu</h2><div class="col g10">${docs.map(docRow).join('')}</div></section>` : ''}</div>`,
     };
   };
@@ -265,14 +275,18 @@
 
   /* ---------- learning ---------- */
   V.learn = () => {
-    const cs = db().courses, q = CC.q.lq || '';
+    const cs = db().courses, docs = db().docs.slice(0, 5);
     return {
-      title: 'Học tập', head: { menu: true, right: [{ icon: 'folder-open', go: '/docs', label: 'Tài liệu' }] },
-      html: `<div class="pad col g14"><div class="card row g12 grad">${U.ibox('book-open', 'blue', 48, 22)}<div class="f1"><b>Tiến độ học tập</b><div class="xs mu">${cs.filter((c) => api.pct(c) === 100).length}/${cs.length} khóa học hoàn thành</div></div><b class="h2 pri">${Math.round(cs.reduce((a, c) => a + api.pct(c), 0) / cs.length)}%</b></div>
-        <div class="sec"><h2 class="h2">Khóa học của tôi</h2><a class="link sm" href="#/docs">Tài liệu</a></div>
-        <div class="col g10">${cs.map((c) => { const p = api.pct(c); return `<div class="card row g12 clk" data-go="/learn/${c.id}"><img class="cover" src="assets/art_${c.cover}.svg" style="width:84px;height:72px;border-radius:12px;flex:none" alt=""><div class="f1"><b>${esc(c.title)}</b><div class="xs mu">${esc(c.teacher)}</div><div class="bar mt4"><i style="width:${p}%"></i></div><div class="xs mu">${api.done(c.id).length}/${c.lessons.length} bài · ${p}%</div></div></div>`; }).join('')}</div></div>`,
+      title: 'Học tập & Tài liệu', tab: 'home', head: { back: true, fallback: '/home' },
+      html: `<div class="pad col g14"><button class="searchbox" data-go="/docs">${ic('magnifying-glass', 15)}<span class="f1 tl">Tìm kiếm tài liệu...</span>${ic('sliders', 15)}</button>
+        <div class="chips">${[['all', 'Tất cả'], ['pdf', 'Tài liệu'], ['doc', 'Bài giảng'], ['ppt', 'Khác']].map(([k, l], i) => `<button class="chip ${i ? '' : 'on'}" data-act="docChip" data-v="${k}">${l}</button>`).join('')}</div>
+        <div class="sec"><h2 class="h2">Khóa học của tôi</h2><a class="link" href="#/learn">Xem tất cả</a></div>
+        <div class="grid2 evgrid">${cs.slice(0, 4).map((c) => { const p = api.pct(c); return `<div class="card clk course" data-go="/learn/${c.id}"><img class="cover" src="assets/art_${c.cover}.svg" alt=""><b class="evt">${esc(c.title)}</b><div class="xs mu">${c.lessons.length} bài giảng · Đã học ${p}%</div><div class="bar"><i style="width:${p}%"></i></div><span class="btn sm light block">${p >= 100 ? 'Xem lại' : 'Tiếp tục học'}</span></div>`; }).join('')}</div>
+        <div class="sec"><h2 class="h2">Tài liệu mới</h2><a class="link" href="#/docs">Xem tất cả</a></div>
+        <div class="col g8">${docs.map(docRow).join('')}</div></div>`,
     };
   };
+  CC.acts.docChip = (a) => { CC.q.dt = a.dataset.v; CC.go('/docs'); };
   V.course = ({ params }) => {
     const c = api.course(params.id), done = api.done(c.id), p = api.pct(c);
     return {
@@ -287,7 +301,7 @@
   CC.acts.lesson = (a) => { api.toggleLesson(a.dataset.c, a.dataset.l); CC.rerender(); };
 
   const docIcon = { pdf: ['file-pdf', 'red'], doc: ['file-lines', 'blue'], ppt: ['file-lines', 'orange'] };
-  const docRow = (d) => { const [i, t] = docIcon[d.type] || docIcon.doc, got = (db().downloads[api.me().id] || []).includes(d.id), sv = api.isSaved('docs', d.id); return `<div class="card row g12">${U.ibox(i, t, 44, 18)}<div class="f1"><b class="sm">${esc(d.title)}</b><div class="xs mu">${d.type.toUpperCase()} · ${d.size} · ${esc(d.author)}</div><div class="xs mu">${d.downloads} lượt tải</div></div><button class="icbtn ${sv ? 'on' : ''}" data-act="saveDoc" data-id="${d.id}" aria-label="Lưu">${ic('bookmark', 15)}</button><button class="icbtn ${got ? 'on' : ''}" data-act="dlDoc" data-id="${d.id}" aria-label="Tải xuống">${ic(got ? 'circle-check' : 'download', 15)}</button></div>`; };
+  const docRow = (d) => { const [i, t] = docIcon[d.type] || docIcon.doc, got = (db().downloads[api.me().id] || []).includes(d.id), sv = api.isSaved('docs', d.id); return `<div class="card row g12 docrow">${U.ibox(i, t, 42, 17)}<div class="f1"><b>${esc(d.title)}</b><div class="xs mu mt4">${d.type.toUpperCase()} · ${d.size} · ${d.downloads} lượt tải</div></div><button class="icbtn dlb ${got ? 'on' : ''}" data-act="dlDoc" data-id="${d.id}" aria-label="Tải xuống">${ic(got ? 'circle-check' : 'download', 14)}</button></div>`; };
   V.docs = () => {
     CC.q.dq = CC.q.dq || ''; CC.q.dt = CC.q.dt || 'all';
     const part = () => { const k = norm(CC.q.dq); const l = db().docs.filter((d) => (CC.q.dt === 'all' || d.type === CC.q.dt) && (!k || norm(d.title + d.author).includes(k))); return l.length ? `<div class="col g8">${l.map(docRow).join('')}</div>` : U.empty('folder-open', 'Không có tài liệu', 'Thử từ khóa khác hoặc tải lên tài liệu của bạn.'); };
